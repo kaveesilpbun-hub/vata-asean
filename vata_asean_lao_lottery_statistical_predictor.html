@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VATA ASEAN วาทะอาเซียน - ระบบวิเคราะห์สถิติและความน่าจะเป็นหวยลาว</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- โหลด Google Fonts: Prompt, Orbitron, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;800;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        display: ['Orbitron', 'Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#040A14',
+                            900: '#071326',
+                            800: '#0B1D3A',
+                            700: '#122B54',
+                        },
+                        gold: {
+                            300: '#F9E08D',
+                            400: '#F3D06B',
+                            500: '#D4AF37',
+                            600: '#AA821C',
+                        },
+                        neon: {
+                            magenta: '#D946EF',
+                            cyan: '#06B6D4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* พื้นหลัง Midnight Navy ตาม CI โลโก้ VATA ASEAN */
+        body {
+            background: radial-gradient(circle at 50% 0%, #10284E 0%, #071326 48%, #040914 100%);
+            color: #F8FAFC;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ละอองดาวระยิบระยับ (Starfield Particle Glow) */
+        .sparkle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.12; transform: scale(0.75); }
+            50% { opacity: 0.9; transform: scale(1.3); box-shadow: 0 0 8px currentColor; }
+        }
+
+        /* วงแหวนโลโก้ 3 มิติ VATA ASEAN (เงิน + ทอง + แสงนีออนม่วง/ฟ้า) */
+        .vata-ring-outer {
+            position: relative;
+            background: linear-gradient(135deg, #E2E8F0 0%, #94A3B8 25%, #D4AF37 50%, #F9E08D 75%, #CBD5E1 100%);
+            padding: 3px;
+            border-radius: 9999px;
+            box-shadow:
+                -4px 0 22px rgba(6, 182, 212, 0.55),
+                4px 0 22px rgba(217, 70, 239, 0.55),
+                0 0 36px rgba(212, 175, 55, 0.35);
+        }
+
+        .vata-ring-inner {
+            background: radial-gradient(circle at 50% 30%, #163668 0%, #071326 85%);
+            border-radius: 9999px;
+            border: 2px solid rgba(243, 208, 107, 0.65);
+            box-shadow: inset 0 0 24px rgba(6, 182, 212, 0.25), inset 0 0 18px rgba(217, 70, 239, 0.25);
+        }
+
+        /* ตัวอักษรสีเงินเมทัลลิก VATA */
+        .text-silver-metallic {
+            background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 45%, #94A3B8 55%, #F8FAFC 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+        }
+
+        /* ตัวอักษรสีทองเมทัลลิก ASEAN / วาทะอาเซียน */
+        .text-gold-metallic {
+            background: linear-gradient(180deg, #FFF3B8 0%, #F3D06B 40%, #B8860B 65%, #F9E08D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+        }
+
+        /* การ์ดกระจก Glassmorphism ขอบทองเรืองแสง */
+        .vata-card {
+            background: linear-gradient(160deg, rgba(16, 38, 74, 0.78) 0%, rgba(7, 19, 38, 0.90) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .vata-card-neon {
+            background: linear-gradient(160deg, rgba(18, 43, 84, 0.85) 0%, rgba(6, 15, 32, 0.94) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(243, 208, 107, 0.45);
+            box-shadow:
+                0 0 28px rgba(6, 182, 212, 0.14),
+                0 0 28px rgba(217, 70, 239, 0.14),
+                0 16px 36px -10px rgba(0, 0, 0, 0.75);
+        }
+
+        /* บล็อกลูกบอลตัวเลขเมทัลลิก 4 หลัก */
+        .digit-orb {
+            background: linear-gradient(145deg, #17376B 0%, #071326 100%);
+            border: 2px solid #F3D06B;
+            box-shadow:
+                0 0 18px rgba(243, 208, 107, 0.35),
+                inset 0 2px 6px rgba(255, 255, 255, 0.2),
+                inset 0 -4px 8px rgba(0, 0, 0, 0.7);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .digit-orb:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow:
+                0 0 24px rgba(6, 182, 212, 0.55),
+                0 0 24px rgba(217, 70, 239, 0.45);
+        }
+
+        /* ปุ่มหลักสีทองเมทัลลิก */
+        .btn-vata-gold {
+            background: linear-gradient(135deg, #F9E08D 0%, #D4AF37 50%, #9E7412 100%);
+            color: #050D1A;
+            font-weight: 700;
+            border: 1px solid #FFF3B8;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+            transition: all 0.25s ease;
+        }
+
+        .btn-vata-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 26px rgba(243, 208, 107, 0.7), 0 0 16px rgba(217, 70, 239, 0.4);
+            filter: brightness(1.06);
+        }
+
+        .btn-vata-gold:active {
+            transform: translateY(0);
+        }
+
+        /* ปุ่มขอบนีออน */
+        .btn-vata-neon {
+            background: rgba(11, 29, 58, 0.85);
+            border: 1px solid rgba(6, 182, 212, 0.55);
+            color: #E2E8F0;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-vata-neon:hover {
+            background: rgba(6, 182, 212, 0.18);
+            border-color: #06B6D4;
+            color: #FFFFFF;
+            box-shadow: 0 0 18px rgba(6, 182, 212, 0.45);
+        }
+
+        /* แถบเลื่อน Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #0F274D;
+            border-radius: 999px;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFF3B8 0%, #D4AF37 100%);
+            border: 2px solid #071326;
+            box-shadow: 0 0 10px rgba(243, 208, 107, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050D1A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E3A6E;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-navy-950">
+
+    <!-- พื้นหลังละอองดาวระยิบระยับ -->
+    <div id="sparkleLayer" aria-hidden="true"></div>
+
+    <!-- Container หลัก -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ================= SECTION 1: HEADER & LIVE STATUS BAR ================= -->
+        <header class="flex flex-col items-center text-center mb-8">
+            <!-- โลโก้ VATA ASEAN วงแหวนซ้อน 3 มิติ -->
+            <div class="vata-ring-outer mb-4">
+                <div class="vata-ring-inner px-8 sm:px-11 py-4 sm:py-5 flex flex-col items-center justify-center">
+                    <span class="font-display font-black text-3xl sm:text-5xl tracking-wider leading-none text-silver-metallic">
+                        VATA
+                    </span>
+                    <span class="font-display font-extrabold text-xl sm:text-3xl tracking-widest leading-tight text-gold-metallic mt-0.5">
+                        ASEAN
+                    </span>
+                    <span class="font-sans font-bold text-sm sm:text-base tracking-wide text-gold-metallic mt-0.5">
+                        วาทะอาเซียน
+                    </span>
+                </div>
+            </div>
+
+            <h1 class="font-sans text-lg sm:text-2xl font-bold text-white tracking-wide">
+                ระบบวิเคราะห์สถิติและความน่าจะเป็น <span class="text-gold-400">หวยลาวพัฒนา</span>
+            </h1>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-2xl mt-1">
+                ประมวลผลด้วยอัลกอริทึม <span class="text-neon-cyan font-medium">3D Weighted Positional Probability</span> ผสานสถิติย้อนหลัง กำลังวันออกรางวัล และสถิติวันเดียวกันในปีที่ผ่านมา
+            </p>
+
+            <!-- Live Status Bar (แสดงสถานะข้อมูลล่าสุด 07-12-2026 : 5683 และงวดเป้าหมาย 09-12-2026) -->
+            <div class="mt-4 w-full max-w-4xl vata-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-cyan opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-neon-cyan"></span>
+                    </span>
+                    <span class="text-slate-300">งวดล่าสุดในระบบ:</span>
+                    <span id="statusLatestDate" class="font-mono font-bold text-neon-cyan">07-12-2026</span>
+                    <span class="font-mono font-extrabold text-gold-300 bg-navy-950/90 border border-gold-400/50 px-2.5 py-0.5 rounded-md tracking-widest" id="statusLatestNumber">5683</span>
+                </div>
+
+                <div class="hidden md:block h-4 w-px bg-slate-700"></div>
+
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-neon-magenta"></i>
+                    <span class="text-slate-300">ฐานข้อมูลสะสม:</span>
+                    <span id="statusTotalCount" class="font-mono font-bold text-white">40 งวด</span>
+                </div>
+
+                <div class="hidden md:block h-4 w-px bg-slate-700"></div>
+
+                <div class="flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-star text-gold-400"></i>
+                    <span class="text-slate-300">งวดเป้าหมาย:</span>
+                    <span id="statusTargetSummary" class="font-mono font-bold text-gold-300">08-12-2026 (วันอังคาร)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================= MAIN WORKSPACE: 2-COLUMN BALANCED GRID ================= -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+
+            <!-- ================= SECTION 2: แผงควบคุมการคำนวณ (ฝั่งซ้าย 5 คอลัมน์) ================= -->
+            <aside class="lg:col-span-5 vata-card rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-gold-500/25 pb-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500/25 to-neon-cyan/20 border border-gold-400/50 flex items-center justify-center text-gold-400">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-sans text-base sm:text-lg font-bold text-white">ตั้งค่าพารามิเตอร์งวดนี้</h2>
+                            <p class="text-xs text-slate-400">มาตรฐานวันที่ <span class="font-mono text-neon-cyan">dd-mm-yyyy</span> ทุกรายการ</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="resetAllToDefault()" class="text-xs bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-400/40 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="คืนค่าข้อมูลตั้งต้นถึงงวด 07-12-2026">
+                        <i class="fa-solid fa-rotate-left"></i> คืนค่าตั้งต้น
+                    </button>
+                </div>
+
+                <!-- 2.1 เลือกวันที่งวดเป้าหมาย (dd-mm-yyyy) -->
+                <div class="bg-navy-950/65 p-4 rounded-xl border border-slate-700/70 space-y-3">
+                    <label for="targetDateInput" class="block text-sm font-semibold text-gold-300">
+                        <i class="fa-regular fa-calendar-check mr-1.5 text-neon-cyan"></i>วันที่ออกรางวัลงวดเป้าหมาย (dd-mm-yyyy)
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">วันที่ (วว-ดด-ปปปป)</span>
+                            <div class="relative flex items-center">
+                                <input type="text" id="targetDateInput" maxlength="10" value="08-12-2026" placeholder="08-12-2026"
+                                    class="w-full bg-navy-800 border border-slate-600 focus:border-gold-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none transition">
+                                <label for="hiddenCalendarPicker" class="absolute right-2.5 text-slate-400 hover:text-neon-cyan cursor-pointer p-1" title="เลือกจากปฏิทิน">
+                                    <i class="fa-regular fa-calendar"></i>
+                                </label>
+                                <input type="date" id="hiddenCalendarPicker" value="2026-12-08" class="sr-only" tabindex="-1">
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block mb-1">วันประจำสัปดาห์ (กำลังวัน)</span>
+                            <select id="targetDaySelect" class="w-full bg-navy-800 border border-slate-600 focus:border-gold-400 rounded-xl px-3 py-2.5 text-sm font-medium text-white outline-none transition">
+                                <option value="1">วันจันทร์ (Monday)</option>
+                                <option value="2" selected>วันอังคาร (Tuesday)</option>
+                                <option value="3">วันพุธ (Wednesday)</option>
+                                <option value="4">วันพฤหัสบดี (Thursday)</option>
+                                <option value="5">วันศุกร์ (Friday)</option>
+                                <option value="6">วันเสาร์ (Saturday)</option>
+                                <option value="0">วันอาทิตย์ (Sunday)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.2 พรีวิวสถิติวันนี้เมื่อปีที่แล้ว (Historical Date Match) -->
+                <div class="bg-navy-950/65 p-4 rounded-xl border border-gold-500/35 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-gold-300">
+                            <i class="fa-solid fa-clock-rotate-left mr-1.5 text-neon-magenta"></i>สถิติวันนี้เมื่อปีที่แล้ว
+                        </span>
+                        <span id="lastYearDateBadge" class="font-mono text-xs bg-gold-500/20 text-gold-300 border border-gold-400/40 px-2.5 py-0.5 rounded-lg">
+                            08-12-2025
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        ระบบดึงผลรางวัลของวันที่ตรงกันในปีก่อนมาเพิ่มน้ำหนักให้อัตโนมัติ (แก้ไขหรือเพิ่มได้):
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="lastYearMatchInput" value="08-12-2025,2662" placeholder="เช่น 08-12-2025,2662"
+                            class="flex-1 bg-navy-800 border border-slate-600 focus:border-gold-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-mono font-bold text-gold-300 outline-none transition">
+                        <span id="lastYearMatchCount" class="text-xs font-mono text-slate-300 bg-navy-900 border border-slate-700 px-2.5 py-2 rounded-xl whitespace-nowrap">
+                            พบ 1 ชุด
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 2.3 ปรับสัดส่วนน้ำหนัก 3 มิติ (Real-time Sliders) -->
+                <div class="bg-navy-950/65 p-4 rounded-xl border border-slate-700/70 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-white">
+                            <i class="fa-solid fa-scale-balanced mr-1.5 text-neon-cyan"></i>สัดส่วนน้ำหนักการคำนวณ 3 มิติ
+                        </span>
+                        <button type="button" onclick="resetSliders()" class="text-xs text-slate-400 hover:text-gold-300 underline cursor-pointer">
+                            ค่ามาตรฐาน (50/30/20)
+                        </button>
+                    </div>
+
+                    <!-- Slider 1: สถิติภาพรวม -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">1. สถิติย้อนหลังภาพรวม (<span id="sliderTotalDrawsLabel" class="font-mono text-white">40 งวด</span>)</span>
+                            <span id="weightGeneralText" class="font-mono font-bold text-neon-cyan">50%</span>
+                        </div>
+                        <input type="range" id="weightGeneral" min="0" max="100" value="50" class="w-full" oninput="onSliderChange()">
+                    </div>
+
+                    <!-- Slider 2: สถิติประจำวันออกรางวัล -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">2. สถิติประจำวันออกรางวัล (<span id="sliderDayNameLabel" class="text-neon-magenta font-medium">วันอังคาร</span>)</span>
+                            <span id="weightDayText" class="font-mono font-bold text-neon-magenta">30%</span>
+                        </div>
+                        <input type="range" id="weightDay" min="0" max="100" value="30" class="w-full" oninput="onSliderChange()">
+                    </div>
+
+                    <!-- Slider 3: สถิติวันนี้เมื่อปีที่แล้ว -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">3. สถิติวันนี้เมื่อปีที่แล้ว (<span id="sliderYearDateLabel" class="font-mono text-gold-300">08-12-2025</span>)</span>
+                            <span id="weightYearText" class="font-mono font-bold text-gold-400">20%</span>
+                        </div>
+                        <input type="range" id="weightYear" min="0" max="100" value="20" class="w-full" oninput="onSliderChange()">
+                    </div>
+                </div>
+
+                <!-- 2.4 เพิ่มผลรางวัลงวดใหม่ด่วน (Quick Add) -->
+                <div class="bg-navy-950/65 p-4 rounded-xl border border-neon-cyan/30 space-y-2.5">
+                    <span class="text-xs font-semibold text-neon-cyan block">
+                        <i class="fa-solid fa-circle-plus mr-1.5"></i>บันทึกผลรางวัลงวดใหม่เข้าฐานข้อมูล (dd-mm-yyyy)
+                    </span>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="quickDateInput" maxlength="10" value="08-12-2026" placeholder="08-12-2026"
+                            class="sm:w-32 bg-navy-800 border border-slate-600 focus:border-neon-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                        <input type="text" id="quickNumberInput" maxlength="4" placeholder="เลข 4 ตัว (เช่น 5683)"
+                            class="flex-1 bg-navy-800 border border-slate-600 focus:border-neon-cyan rounded-xl px-3 py-2 text-xs font-mono text-white outline-none">
+                        <button type="button" onclick="addSingleRecord()" class="btn-vata-neon px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer">
+                            + บันทึกงวดนี้
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2.5 ปุ่มคำนวณหลักสีทองเมทัลลิก -->
+                <button type="button" onclick="calculatePrediction(false)" class="btn-vata-gold w-full py-3.5 px-6 rounded-xl font-sans text-base sm:text-lg tracking-wide flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>คำนวณความน่าจะเป็นงวดนี้</span>
+                </button>
+            </aside>
+
+            <!-- ================= SECTION 3: แดชบอร์ดผลลัพธ์และสถิติเชิงลึก (ฝั่งขวา 7 คอลัมน์) ================= -->
+            <section class="lg:col-span-7 space-y-6">
+
+                <!-- 3.1 HERO PREDICTION CARDS -->
+                <div id="predictionCaptureArea" class="vata-card-neon rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+                    <!-- แสงตกแต่งมุมการ์ด -->
+                    <div class="absolute -top-24 -right-24 w-56 h-56 bg-neon-magenta/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-56 h-56 bg-neon-cyan/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- หัวข้อผลลัพธ์ + ปุ่มเครื่องมือ -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gold-500/30 pb-4 mb-6 relative z-10">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-md bg-gold-500/20 border border-gold-400/50 text-gold-300 text-xs font-display font-bold">
+                                    VATA ASEAN AI
+                                </span>
+                                <span id="heroResultDateBadge" class="font-mono text-xs font-bold text-neon-cyan bg-navy-950/90 border border-neon-cyan/40 px-2.5 py-0.5 rounded-md">
+                                    งวดวันที่ 08-12-2026 (วันอังคาร)
+                                </span>
+                            </div>
+                            <h2 class="font-sans text-xl sm:text-2xl font-bold text-white mt-1.5">
+                                ชุดตัวเลขความน่าจะเป็นสูงสุด
+                            </h2>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="calculatePrediction(true)" class="btn-vata-neon px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer" title="สุ่มคำนวณทางเลือกถ่วงน้ำหนักใหม่">
+                                <i class="fa-solid fa-dice"></i> คำนวณทางเลือก
+                            </button>
+                            <button type="button" onclick="copyPredictionText()" class="bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-400/60 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                                <i class="fa-regular fa-copy"></i> คัดลอกชุดตัวเลข
+                            </button>
+                            <button type="button" onclick="exportPredictionPNG()" class="bg-neon-magenta/20 hover:bg-neon-magenta/30 text-fuchsia-200 border border-neon-magenta/50 px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="บันทึกรูปภาพผลทำนาย PNG">
+                                <i class="fa-solid fa-image"></i> บันทึก PNG
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- เลข 4 ตัวตรง (1 ชุดเด่น) -->
+                    <div class="mb-6 relative z-10">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="text-sm font-semibold text-gold-300 flex items-center gap-2">
+                                <i class="fa-solid fa-crown text-gold-400"></i> เลข 4 ตัวตรง (ชุดเน้นพิเศษ 1 ชุด)
+                            </span>
+                            <span id="confidenceScoreBadge" class="text-xs font-mono text-neon-cyan bg-navy-950/80 border border-neon-cyan/30 px-2.5 py-1 rounded-lg">
+                                ดัชนีความสอดคล้องทางสถิติ: 88%
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-3 sm:gap-4 max-w-md mx-auto">
+                            <div class="digit-orb rounded-2xl py-4 sm:py-5 flex flex-col items-center justify-center">
+                                <span id="ball4_0" class="font-display font-black text-3xl sm:text-5xl text-gold-metallic">5</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400 mt-1">หลักพัน</span>
+                            </div>
+                            <div class="digit-orb rounded-2xl py-4 sm:py-5 flex flex-col items-center justify-center">
+                                <span id="ball4_1" class="font-display font-black text-3xl sm:text-5xl text-gold-metallic">6</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400 mt-1">หลักร้อย</span>
+                            </div>
+                            <div class="digit-orb rounded-2xl py-4 sm:py-5 flex flex-col items-center justify-center">
+                                <span id="ball4_2" class="font-display font-black text-3xl sm:text-5xl text-gold-metallic">8</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400 mt-1">หลักสิบ</span>
+                            </div>
+                            <div class="digit-orb rounded-2xl py-4 sm:py-5 flex flex-col items-center justify-center">
+                                <span id="ball4_3" class="font-display font-black text-3xl sm:text-5xl text-gold-metallic">3</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400 mt-1">หลักหน่วย</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- เลข 3 ตัว (2 ชุด) และ เลข 2 ตัว (4 ชุด) -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 relative z-10">
+                        <!-- เลข 3 ตัว (2 ชุด) -->
+                        <div class="md:col-span-5 bg-navy-950/75 border border-neon-magenta/40 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs sm:text-sm font-semibold text-fuchsia-300">
+                                    <i class="fa-solid fa-gem mr-1.5 text-neon-magenta"></i>เลข 3 ตัว (2 ชุด)
+                                </span>
+                                <span class="text-[11px] text-slate-400">ชุดเด่น / ชุดรอง</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div class="bg-navy-900 border border-neon-magenta/50 rounded-xl py-3 px-2 text-center shadow-inner">
+                                    <span class="text-[10px] text-fuchsia-300/80 block mb-0.5">ชุดที่ 1</span>
+                                    <span id="pred3_0" class="font-display font-extrabold text-2xl sm:text-3xl tracking-wider text-silver-metallic">683</span>
+                                </div>
+                                <div class="bg-navy-900 border border-neon-magenta/50 rounded-xl py-3 px-2 text-center shadow-inner">
+                                    <span class="text-[10px] text-fuchsia-300/80 block mb-0.5">ชุดที่ 2</span>
+                                    <span id="pred3_1" class="font-display font-extrabold text-2xl sm:text-3xl tracking-wider text-silver-metallic">429</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- เลข 2 ตัว (4 ชุด) -->
+                        <div class="md:col-span-7 bg-navy-950/75 border border-neon-cyan/40 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs sm:text-sm font-semibold text-cyan-300">
+                                    <i class="fa-solid fa-bolt mr-1.5 text-neon-cyan"></i>เลข 2 ตัว (4 ชุด)
+                                </span>
+                                <span class="text-[11px] text-slate-400">คัดกรองความถี่สูง</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2">
+                                <div class="bg-navy-900 border border-neon-cyan/50 rounded-xl py-3 px-1 text-center">
+                                    <span class="text-[10px] text-cyan-300/80 block mb-0.5">ชุด 1</span>
+                                    <span id="pred2_0" class="font-display font-extrabold text-xl sm:text-2xl text-gold-300">83</span>
+                                </div>
+                                <div class="bg-navy-900 border border-neon-cyan/50 rounded-xl py-3 px-1 text-center">
+                                    <span class="text-[10px] text-cyan-300/80 block mb-0.5">ชุด 2</span>
+                                    <span id="pred2_1" class="font-display font-extrabold text-xl sm:text-2xl text-gold-300">56</span>
+                                </div>
+                                <div class="bg-navy-900 border border-neon-cyan/50 rounded-xl py-3 px-1 text-center">
+                                    <span class="text-[10px] text-cyan-300/80 block mb-0.5">ชุด 3</span>
+                                    <span id="pred2_2" class="font-display font-extrabold text-xl sm:text-2xl text-gold-300">29</span>
+                                </div>
+                                <div class="bg-navy-900 border border-neon-cyan/50 rounded-xl py-3 px-1 text-center">
+                                    <span class="text-[10px] text-cyan-300/80 block mb-0.5">ชุด 4</span>
+                                    <span id="pred2_3" class="font-display font-extrabold text-xl sm:text-2xl text-gold-300">94</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- แถบอ้างอิงด้านล่างการ์ด -->
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 relative z-10">
+                        <span>อ้างอิงงวดล่าสุด: <strong id="cardRefLatest" class="font-mono text-slate-200">07-12-2026 (5683)</strong></span>
+                        <span>เทียบสถิติปีก่อน: <strong id="cardRefLastYear" class="font-mono text-gold-300">08-12-2025 (2662)</strong></span>
+                    </div>
+                </div>
+
+                <!-- 3.2 PROMINENT LATEST 14 HISTORICAL DRAWS TABLE (ตารางผลรางวัลย้อนหลัง 14 งวดล่าสุดบนหน้าหลัก) -->
+                <div class="vata-card rounded-2xl p-5 sm:p-6 border-gold-500/45">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gold-500/25 pb-4 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500/25 to-neon-magenta/20 border border-gold-400/50 flex items-center justify-center text-gold-400 shrink-0">
+                                <i class="fa-solid fa-clock-rotate-left"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 id="latest14Title" class="font-sans text-base sm:text-lg font-bold text-white">
+                                        ตารางผลรางวัลย้อนหลัง 14 งวดล่าสุด
+                                    </h3>
+                                    <span id="latest14RangeBadge" class="text-[11px] font-mono bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/40 px-2 py-0.5 rounded-md">
+                                        ถึง 07-12-2026
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    แสดงข้อมูลวันที่ <span class="font-mono text-slate-300">dd-mm-yyyy</span> พร้อมไฮไลต์งวดล่าสุดและงวดที่ตรงกับ <span id="highlightDayNameText" class="text-neon-magenta font-medium">วันอังคาร</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มสลับจำนวนงวดที่แสดง: 14 งวดล่าสุด / ทั้งหมด -->
+                        <div class="inline-flex bg-navy-950 p-1 rounded-xl border border-slate-700 self-start sm:self-auto shrink-0">
+                            <button type="button" id="viewMode14Btn" onclick="setLatestTableMode(14)"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950 transition cursor-pointer">
+                                14 งวดล่าสุด
+                            </button>
+                            <button type="button" id="viewModeAllBtn" onclick="setLatestTableMode(0)"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                                ทั้งหมด (<span id="viewModeAllCount">40</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ฟอร์มเพิ่มผลรางวัลงวดใหม่ด่วนภายในตาราง -->
+                    <div class="bg-navy-950/75 border border-slate-800 rounded-xl p-3 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <span class="text-xs font-semibold text-gold-300 whitespace-nowrap flex items-center gap-1.5 px-1">
+                            <i class="fa-solid fa-plus-circle text-neon-cyan"></i> เพิ่มงวดใหม่:
+                        </span>
+                        <input type="text" id="inlineAddDateInput" maxlength="10" value="08-12-2026" placeholder="dd-mm-yyyy"
+                            class="sm:w-32 bg-navy-800 border border-slate-600 focus:border-gold-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white outline-none">
+                        <input type="text" id="inlineAddNumInput" maxlength="4" placeholder="เลข 4 ตัว (เช่น 5194)"
+                            class="flex-1 bg-navy-800 border border-slate-600 focus:border-gold-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white outline-none">
+                        <button type="button" onclick="addInlineRecord()"
+                            class="btn-vata-gold px-3.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer">
+                            + บันทึกและอัปเดตตาราง
+                        </button>
+                    </div>
+
+                    <!-- ตารางแสดงผลรางวัลย้อนหลัง 14 งวดล่าสุด -->
+                    <div class="overflow-x-auto max-h-[420px] rounded-xl border border-slate-800">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-navy-950 text-gold-300 sticky top-0 z-10 border-b border-gold-500/35">
+                                <tr>
+                                    <th class="py-2.5 px-2.5 font-semibold text-center w-12">ลำดับ</th>
+                                    <th class="py-2.5 px-3 font-semibold">งวดวันที่</th>
+                                    <th class="py-2.5 px-3 font-semibold">วันออกรางวัล</th>
+                                    <th class="py-2.5 px-3 font-semibold text-center">เลข 4 ตัว</th>
+                                    <th class="py-2.5 px-2.5 font-semibold text-center">3 ตัวบน</th>
+                                    <th class="py-2.5 px-2.5 font-semibold text-center">2 ตัวบน</th>
+                                    <th class="py-2.5 px-2.5 font-semibold text-center">2 ตัวล่าง</th>
+                                </tr>
+                            </thead>
+                            <tbody id="latest14TableBody" class="divide-y divide-slate-800/80 bg-navy-900/45">
+                                <!-- เติมข้อมูลด้วย JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3.3 INTERACTIVE ANALYTICS TABS -->
+                <div class="vata-card rounded-2xl p-5 sm:p-6">
+                    <!-- ปุ่มสลับแท็บ -->
+                    <div class="flex flex-wrap gap-2 border-b border-slate-700/80 pb-4 mb-5">
+                        <button type="button" id="tabBtn_chart" onclick="switchAnalyticsTab('chart')"
+                            class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer bg-gold-500/20 text-gold-300 border border-gold-400/60">
+                            <i class="fa-solid fa-chart-column"></i> กราฟความถี่เลข 0–9 รายหลัก
+                        </button>
+                        <button type="button" id="tabBtn_table" onclick="switchAnalyticsTab('table')"
+                            class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer bg-navy-900/80 text-slate-300 border border-slate-700 hover:border-slate-500">
+                            <i class="fa-solid fa-table-list"></i> ตารางสถิติย้อนหลัง (<span id="tabTableCount">40</span>)
+                        </button>
+                        <button type="button" id="tabBtn_bulk" onclick="switchAnalyticsTab('bulk')"
+                            class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer bg-navy-900/80 text-slate-300 border border-slate-700 hover:border-slate-500">
+                            <i class="fa-solid fa-file-pen"></i> แก้ไข / วางข้อมูล Bulk
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: กราฟความถี่เลข 0-9 แยกตามหลัก -->
+                    <div id="tabPanel_chart" class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-white">คะแนนความน่าจะเป็นถ่วงน้ำหนักแยกตามตำแหน่งหลัก</h3>
+                                <p class="text-xs text-slate-400">คลิกเลือกหลักเพื่อดูอันดับเลขเด่น 0–9 (คำนวณรวมน้ำหนักทั้ง 3 มิติ)</p>
+                            </div>
+                            <!-- ตัวเลือกหลัก พัน / ร้อย / สิบ / หน่วย -->
+                            <div class="inline-flex bg-navy-950 p-1 rounded-xl border border-slate-700">
+                                <button type="button" onclick="selectChartPosition(0)" id="posBtn_0" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950 transition cursor-pointer">หลักพัน</button>
+                                <button type="button" onclick="selectChartPosition(1)" id="posBtn_1" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">หลักร้อย</button>
+                                <button type="button" onclick="selectChartPosition(2)" id="posBtn_2" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">หลักสิบ</button>
+                                <button type="button" onclick="selectChartPosition(3)" id="posBtn_3" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">หลักหน่วย</button>
+                            </div>
+                        </div>
+
+                        <!-- พื้นที่แสดงกราฟแท่ง 0-9 -->
+                        <div id="frequencyBarContainer" class="bg-navy-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                            <!-- เติมด้วย JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ตารางประวัติสถิติย้อนหลัง -->
+                    <div id="tabPanel_table" class="hidden space-y-4">
+                        <div class="flex flex-col sm:flex-row gap-2.5 justify-between">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="tableSearchInput" oninput="renderHistoryTable()" placeholder="ค้นหาวันที่ (dd-mm-yyyy) หรือเลขรางวัล..."
+                                    class="w-full bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl pl-8 pr-3 py-2 text-xs text-white outline-none">
+                            </div>
+                            <select id="tableDayFilter" onchange="renderHistoryTable()" class="bg-navy-950 border border-slate-700 focus:border-neon-cyan rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <option value="ALL">แสดงทุกวันในสัปดาห์</option>
+                                <option value="1">เฉพาะวันจันทร์</option>
+                                <option value="2">เฉพาะวันอังคาร</option>
+                                <option value="3">เฉพาะวันพุธ</option>
+                                <option value="4">เฉพาะวันพฤหัสบดี</option>
+                                <option value="5">เฉพาะวันศุกร์</option>
+                                <option value="6">เฉพาะวันเสาร์</option>
+                                <option value="0">เฉพาะวันอาทิตย์</option>
+                            </select>
+                        </div>
+
+                        <div class="overflow-x-auto max-h-80 rounded-xl border border-slate-800">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead class="bg-navy-950 text-gold-300 sticky top-0 z-10 border-b border-gold-500/30">
+                                    <tr>
+                                        <th class="py-2.5 px-3 font-semibold">วันที่ (dd-mm-yyyy)</th>
+                                        <th class="py-2.5 px-3 font-semibold">วันออกรางวัล</th>
+                                        <th class="py-2.5 px-3 font-semibold text-center">4 ตัว</th>
+                                        <th class="py-2.5 px-3 font-semibold text-center">3 ตัว</th>
+                                        <th class="py-2.5 px-3 font-semibold text-center">2 ตัว</th>
+                                        <th class="py-2.5 px-3 font-semibold text-right">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody" class="divide-y divide-slate-800/80 bg-navy-900/40">
+                                    <!-- เติมด้วย JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: แก้ไข / วางข้อมูลสถิติแบบ Bulk -->
+                    <div id="tabPanel_bulk" class="hidden space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs text-slate-300">
+                                วางหรือแก้ไขข้อมูลสถิติย้อนหลังได้โดยตรง รูปแบบ <code class="text-neon-cyan bg-navy-950 px-1.5 py-0.5 rounded">dd-mm-yyyy,XXXX</code> (1 งวดต่อ 1 บรรทัด)
+                            </p>
+                            <button type="button" onclick="applyBulkTextChanges()" class="btn-vata-gold px-4 py-1.5 rounded-xl text-xs cursor-pointer">
+                                <i class="fa-solid fa-check mr-1"></i> บันทึกและคำนวณใหม่
+                            </button>
+                        </div>
+                        <textarea id="bulkHistoryTextarea" rows="10"
+                            class="w-full bg-navy-950 border border-slate-700 focus:border-gold-400 rounded-xl p-3 text-xs font-mono text-white leading-relaxed outline-none"></textarea>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Footer Disclaimer -->
+        <footer class="mt-10 pt-5 border-t border-slate-800/80 text-center text-xs text-slate-400 space-y-1">
+            <p class="font-semibold text-slate-300">VATA ASEAN วาทะอาเซียน — Statistical Probability & Pattern Engine</p>
+            <p>ระบบนี้ประมวลผลความน่าจะเป็นเชิงสถิติจากข้อมูลย้อนหลังเพื่อใช้เป็นแนวทางประกอบการตัดสินใจเท่านั้น</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="vata-card-neon px-4 py-3 rounded-xl flex items-center gap-3 shadow-2xl border border-gold-400/60">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-neon-cyan text-lg"></i>
+            <span id="toastText" class="text-xs sm:text-sm font-medium text-white">ดำเนินการเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <script>
+        // ชื่อวันภาษาไทยเรียงตาม Date.getDay() (0 = อาทิตย์ ... 6 = เสาร์)
+        const THAI_DAYS = [
+            'วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'
+        ];
+
+        const STORAGE_KEY_RECORDS = 'vata_asean_records_v4_real_08122026';
+        const STORAGE_KEY_LASTYEAR = 'vata_asean_lastyear_v4_real_08122026';
+
+        // ฐานข้อมูลสถิติรางวัล 4 ตัวย้อนหลังตามผลออกรางวัลจริง (อัปเดตถึงเมื่อวาน 07-12-2026 = 5683)
+        // หมายเหตุ: วันที่ 02-12-2026 สปป.ลาว งดออกรางวัลเนื่องจากวันชาติลาว จึงออกในวันพฤหัสบดี 03-12-2026 (2972)
+        // รูปแบบมาตรฐาน dd-mm-yyyy,XXXX
+        const DEFAULT_RECORDS = [
+            { date: '07-12-2026', number: '5683' }, // จันทร์ 7 ธ.ค. 2569 (6 ตัว: 775683)
+            { date: '04-12-2026', number: '0354' }, // ศุกร์ 4 ธ.ค. 2569 (6 ตัว: 780354)
+            { date: '03-12-2026', number: '2972' }, // พฤหัสบดี 3 ธ.ค. 2569 (6 ตัว: 712972)
+            { date: '01-12-2026', number: '1737' }, // อังคาร 1 ธ.ค. 2569 (6 ตัว: 421737)
+            { date: '30-11-2026', number: '0705' }, // จันทร์ 30 พ.ย. 2569 (6 ตัว: 750705)
+            { date: '27-11-2026', number: '4103' }, // ศุกร์ 27 พ.ย. 2569 (6 ตัว: 104103)
+            { date: '26-11-2026', number: '7823' }, // พฤหัสบดี 26 พ.ย. 2569 (6 ตัว: 117823)
+            { date: '25-11-2026', number: '1801' }, // พุธ 25 พ.ย. 2569 (6 ตัว: 261801)
+            { date: '24-11-2026', number: '0179' }, // อังคาร 24 พ.ย. 2569 (6 ตัว: 230179)
+            { date: '23-11-2026', number: '5791' }, // จันทร์ 23 พ.ย. 2569 (6 ตัว: 575791)
+            { date: '20-11-2026', number: '3947' }, // ศุกร์ 20 พ.ย. 2569 (6 ตัว: 603947)
+            { date: '19-11-2026', number: '8727' }, // พฤหัสบดี 19 พ.ย. 2569 (6 ตัว: 928727)
+            { date: '18-11-2026', number: '5341' }, // พุธ 18 พ.ย. 2569 (6 ตัว: 265341)
+            { date: '17-11-2026', number: '9441' }, // อังคาร 17 พ.ย. 2569 (6 ตัว: 489441)
+            { date: '16-11-2026', number: '0071' }, // จันทร์ 16 พ.ย. 2569 (6 ตัว: 460071)
+            { date: '13-11-2026', number: '0900' }, // ศุกร์ 13 พ.ย. 2569 (6 ตัว: 290900)
+            { date: '12-11-2026', number: '9836' }, // พฤหัสบดี 12 พ.ย. 2569 (6 ตัว: 189836)
+            { date: '11-11-2026', number: '2193' }, // พุธ 11 พ.ย. 2569 (6 ตัว: 522193)
+            { date: '10-11-2026', number: '3546' }, // อังคาร 10 พ.ย. 2569 (6 ตัว: 173546)
+            { date: '09-11-2026', number: '7038' }, // จันทร์ 9 พ.ย. 2569 (6 ตัว: 337038)
+            { date: '06-11-2026', number: '8098' }, // ศุกร์ 6 พ.ย. 2569 (6 ตัว: 808098)
+            { date: '05-11-2026', number: '4079' }, // พฤหัสบดี 5 พ.ย. 2569 (6 ตัว: 124079)
+            { date: '04-11-2026', number: '8808' }, // พุธ 4 พ.ย. 2569
+            { date: '03-11-2026', number: '5713' }, // อังคาร 3 พ.ย. 2569 (6 ตัว: 145713)
+            { date: '02-11-2026', number: '8155' }, // จันทร์ 2 พ.ย. 2569
+            { date: '29-10-2026', number: '3294' }, // พฤหัสบดี 29 ต.ค. 2569
+            { date: '26-10-2026', number: '0042' }, // จันทร์ 26 ต.ค. 2569
+            { date: '22-10-2026', number: '8077' }, // พฤหัสบดี 22 ต.ค. 2569
+            { date: '19-10-2026', number: '6331' }, // จันทร์ 19 ต.ค. 2569
+            { date: '15-10-2026', number: '0621' }, // พฤหัสบดี 15 ต.ค. 2569
+            { date: '12-10-2026', number: '7592' }, // จันทร์ 12 ต.ค. 2569
+            { date: '08-10-2026', number: '6998' }, // พฤหัสบดี 8 ต.ค. 2569
+            { date: '07-10-2026', number: '0090' }, // พุธ 7 ต.ค. 2569
+            { date: '05-10-2026', number: '2607' }, // จันทร์ 5 ต.ค. 2569
+            { date: '01-10-2026', number: '5609' }, // พฤหัสบดี 1 ต.ค. 2569
+            { date: '08-12-2025', number: '2662' }  // จันทร์ 8 ธ.ค. 2568 (6 ตัว: 042662) - สถิติวันนี้เมื่อปีที่แล้ว
+        ];
+
+        // State หลักของแอปพลิเคชัน
+        let appState = {
+            records: [],
+            selectedChartPos: 0,
+            latestTableLimit: 14,
+            lastCalculatedScores: Array.from({ length: 4 }, () => Array(10).fill(1)),
+            prediction: {
+                targetDate: '08-12-2026',
+                dayName: 'วันอังคาร',
+                fourDigit: '2741',
+                threeDigits: ['741', '683'],
+                twoDigits: ['41', '27', '83', '62'],
+                confidence: 89
+            }
+        };
+
+        // แปลงสตริง dd-mm-yyyy เป็น Date Object
+        function parseDDMMYYYY(str) {
+            if (!str || typeof str !== 'string') return null;
+            const match = str.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+            if (!match) return null;
+            const dd = parseInt(match[1], 10);
+            const mm = parseInt(match[2], 10);
+            const yyyy = parseInt(match[3], 10);
+            if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || yyyy < 1900 || yyyy > 2200) return null;
+            const d = new Date(yyyy, mm - 1, dd);
+            if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+            return d;
+        }
+
+        // แปลง Date Object เป็นสตริง dd-mm-yyyy
+        function formatDDMMYYYY(dateObj) {
+            if (!(dateObj instanceof Date) || isNaN(dateObj)) return '';
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const yyyy = dateObj.getFullYear();
+            return `${dd}-${mm}-${yyyy}`;
+        }
+
+        // จัดรูปแบบวันที่อัตโนมัติขณะพิมพ์ (dd-mm-yyyy)
+        function bindDateMask(inputEl, onValidCallback) {
+            if (!inputEl) return;
+            inputEl.addEventListener('input', (e) => {
+                let digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+                let formatted = digits;
+                if (digits.length > 4) {
+                    formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+                } else if (digits.length > 2) {
+                    formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+                }
+                e.target.value = formatted;
+
+                if (formatted.length === 10) {
+                    const parsed = parseDDMMYYYY(formatted);
+                    if (parsed && typeof onValidCallback === 'function') {
+                        onValidCallback(parsed, formatted);
+                    }
+                }
+            });
+        }
+
+        // แจ้งเตือน Toast Notification
+        let toastTimer = null;
+        function notify(message, isError = false) {
+            const box = document.getElementById('toastBox');
+            const textEl = document.getElementById('toastText');
+            const iconEl = document.getElementById('toastIcon');
+            if (!box || !textEl || !iconEl) return;
+
+            textEl.textContent = message;
+            iconEl.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+                : 'fa-solid fa-circle-check text-neon-cyan text-lg';
+
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // เรียงข้อมูลจากงวดใหม่ล่าสุดไปเก่าสุด
+        function sortRecordsNewestFirst() {
+            appState.records.sort((a, b) => {
+                const da = parseDDMMYYYY(a.date);
+                const db = parseDDMMYYYY(b.date);
+                return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+            });
+        }
+
+        // บันทึกข้อมูลลง localStorage
+        function persistRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(appState.records));
+                const lyVal = document.getElementById('lastYearMatchInput')?.value || '';
+                localStorage.setItem(STORAGE_KEY_LASTYEAR, lyVal);
+            } catch (e) {
+                console.warn('Storage unavailable:', e);
+            }
+        }
+
+        // โหลดข้อมูลจาก localStorage หรือใช้ค่าตั้งต้น
+        function loadInitialRecords() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_RECORDS);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        appState.records = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Load storage error:', e);
+            }
+            appState.records = DEFAULT_RECORDS.map(item => ({ ...item }));
+        }
+
+        // อัปเดตแถบสถานะ Live Status Bar และข้อมูลเชื่อมโยงทุกจุด
+        function refreshGlobalUI() {
+            sortRecordsNewestFirst();
+            const total = appState.records.length;
+            const latest = total > 0 ? appState.records[0] : { date: '07-12-2026', number: '5683' };
+
+            document.getElementById('statusLatestDate').textContent = latest.date;
+            document.getElementById('statusLatestNumber').textContent = latest.number;
+            document.getElementById('statusTotalCount').textContent = `${total} งวด`;
+            document.getElementById('sliderTotalDrawsLabel').textContent = `${total} งวด`;
+            document.getElementById('tabTableCount').textContent = total;
+            document.getElementById('viewModeAllCount').textContent = total;
+            document.getElementById('latest14RangeBadge').textContent = `ถึง ${latest.date}`;
+            document.getElementById('cardRefLatest').textContent = `${latest.date} (${latest.number})`;
+
+            // อัปเดต Bulk Textarea
+            document.getElementById('bulkHistoryTextarea').value = appState.records
+                .map(r => `${r.date},${r.number}`)
+                .join('\n');
+
+            renderLatest14Table();
+            renderHistoryTable();
+        }
+
+        // สลับจำนวนงวดที่แสดงในตารางหลัก (14 งวดล่าสุด หรือ ทั้งหมด)
+        function setLatestTableMode(limit) {
+            appState.latestTableLimit = limit;
+            const btn14 = document.getElementById('viewMode14Btn');
+            const btnAll = document.getElementById('viewModeAllBtn');
+            const titleEl = document.getElementById('latest14Title');
+
+            if (limit === 14) {
+                btn14.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950 transition cursor-pointer';
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                titleEl.textContent = 'ตารางผลรางวัลย้อนหลัง 14 งวดล่าสุด';
+            } else {
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950 transition cursor-pointer';
+                btn14.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+                titleEl.textContent = `ตารางผลรางวัลย้อนหลังทั้งหมด (${appState.records.length} งวด)`;
+            }
+            renderLatest14Table();
+        }
+
+        // เพิ่มผลรางวัลงวดใหม่จากฟอร์มภายในตารางหลัก
+        function addInlineRecord() {
+            const dStr = document.getElementById('inlineAddDateInput').value.trim();
+            const nStr = document.getElementById('inlineAddNumInput').value.trim();
+
+            const validDate = parseDDMMYYYY(dStr);
+            if (!validDate) {
+                notify('รูปแบบวันที่ไม่ถูกต้อง กรุณากรอกเป็น dd-mm-yyyy เช่น 08-12-2026', true);
+                return;
+            }
+            if (!/^\d{4}$/.test(nStr)) {
+                notify('กรุณากรอกเลขรางวัล 4 ตัวให้ครบถ้วน (0000-9999)', true);
+                return;
+            }
+
+            const formatted = formatDDMMYYYY(validDate);
+            const existingIdx = appState.records.findIndex(r => r.date === formatted);
+            if (existingIdx !== -1) {
+                appState.records[existingIdx].number = nStr;
+            } else {
+                appState.records.unshift({ date: formatted, number: nStr });
+            }
+
+            document.getElementById('inlineAddNumInput').value = '';
+            persistRecords();
+            refreshGlobalUI();
+            calculatePrediction(false);
+            notify(`บันทึกผลรางวัลงวด ${formatted} (${nStr}) ลงตารางเรียบร้อยแล้ว`);
+        }
+
+        // วาดตารางผลรางวัลย้อนหลัง 14 งวดล่าสุดบนหน้าหลัก
+        function renderLatest14Table() {
+            const tbody = document.getElementById('latest14TableBody');
+            if (!tbody) return;
+
+            const targetDayIdx = parseInt(document.getElementById('targetDaySelect').value, 10);
+            const highlightDayEl = document.getElementById('highlightDayNameText');
+            if (highlightDayEl) {
+                highlightDayEl.textContent = THAI_DAYS[targetDayIdx];
+            }
+
+            const list = appState.latestTableLimit > 0
+                ? appState.records.slice(0, appState.latestTableLimit)
+                : appState.records;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลสถิติในระบบ</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((rec, index) => {
+                const dObj = parseDDMMYYYY(rec.date);
+                const dayIdx = dObj ? dObj.getDay() : -1;
+                const dayName = dObj ? THAI_DAYS[dayIdx] : '-';
+                const isLatest = index === 0;
+                const isTargetDayMatch = dayIdx === targetDayIdx;
+
+                const n4 = rec.number;
+                const top3 = n4.slice(1);    // 3 ตัวบน (หลักร้อย-สิบ-หน่วย)
+                const top2 = n4.slice(2);    // 2 ตัวบน (หลักสิบ-หน่วย)
+                const bottom2 = n4.slice(0, 2); // 2 ตัวล่าง (หลักพัน-ร้อย)
+
+                const rowHighlightClass = isLatest
+                    ? 'bg-gradient-to-r from-gold-500/15 via-navy-800/80 to-neon-cyan/10'
+                    : isTargetDayMatch
+                        ? 'bg-neon-magenta/10 hover:bg-neon-magenta/15'
+                        : 'hover:bg-navy-800/60';
+
+                return `
+                    <tr class="${rowHighlightClass} transition">
+                        <td class="py-2.5 px-2.5 text-center font-mono text-xs ${isLatest ? 'font-bold text-gold-300' : 'text-slate-400'}">
+                            ${index + 1}
+                        </td>
+                        <td class="py-2.5 px-3 font-mono font-semibold text-white whitespace-nowrap">
+                            ${rec.date}
+                            ${isLatest ? '<span class="ml-1.5 text-[10px] font-sans font-bold bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/50 px-1.5 py-0.5 rounded">ล่าสุด</span>' : ''}
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                            <span class="text-xs px-2 py-0.5 rounded-md ${isTargetDayMatch ? 'bg-neon-magenta/25 text-fuchsia-200 border border-neon-magenta/50 font-semibold' : 'text-slate-300'}">
+                                ${dayName}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-center">
+                            <span class="inline-block font-display font-extrabold text-sm sm:text-base tracking-widest text-gold-300 bg-navy-950/90 border border-gold-400/50 px-2.5 py-0.5 rounded-lg">
+                                ${n4}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-fuchsia-300">${top3}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-cyan-300">${top2}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-amber-200">${bottom2}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ซิงค์สถานะวันที่งวดเป้าหมายและค้นหาสถิติวันนี้เมื่อปีที่แล้วอัตโนมัติ
+        function syncTargetDateState(dateObj, formattedDate, autoLookupYear = true) {
+            const dayIdx = dateObj.getDay();
+            const dayName = THAI_DAYS[dayIdx];
+
+            document.getElementById('targetDaySelect').value = String(dayIdx);
+            document.getElementById('sliderDayNameLabel').textContent = dayName;
+            document.getElementById('statusTargetSummary').textContent = `${formattedDate} (${dayName})`;
+            document.getElementById('heroResultDateBadge').textContent = `งวดวันที่ ${formattedDate} (${dayName})`;
+
+            // คำนวณวันที่เดียวกันเมื่อปีที่แล้ว
+            const lastYearDate = new Date(dateObj.getFullYear() - 1, dateObj.getMonth(), dateObj.getDate());
+            const lastYearFmt = formatDDMMYYYY(lastYearDate);
+            document.getElementById('lastYearDateBadge').textContent = lastYearFmt;
+            document.getElementById('sliderYearDateLabel').textContent = lastYearFmt;
+
+            if (autoLookupYear) {
+                const ddmm = formattedDate.slice(0, 5);
+                const targetYear = dateObj.getFullYear();
+                const matches = appState.records.filter(r => {
+                    const rDate = parseDDMMYYYY(r.date);
+                    return rDate && r.date.startsWith(ddmm) && rDate.getFullYear() < targetYear;
+                });
+
+                const lyInput = document.getElementById('lastYearMatchInput');
+                if (matches.length > 0) {
+                    lyInput.value = matches.map(m => `${m.date},${m.number}`).join(' | ');
+                } else if (lastYearFmt === '08-12-2025') {
+                    lyInput.value = '08-12-2025,2662';
+                } else {
+                    lyInput.value = '';
+                }
+            }
+
+            updateLastYearBadgeCount();
+            renderLatest14Table();
+            calculatePrediction(false);
+        }
+
+        // นับจำนวนชุดข้อมูลวันนี้เมื่อปีที่แล้วที่กรอกไว้
+        function updateLastYearBadgeCount() {
+            const raw = document.getElementById('lastYearMatchInput').value || '';
+            const matches = raw.match(/\b\d{4}\b/g) || [];
+            document.getElementById('lastYearMatchCount').textContent = `พบ ${matches.length} ชุด`;
+            document.getElementById('cardRefLastYear').textContent = matches.length > 0
+                ? raw.split('|')[0].trim().replace(',', ' (') + ')'
+                : 'ไม่มีข้อมูลปีก่อน';
+        }
+
+        // อัปเดตตัวเลขเปอร์เซ็นต์เมื่อเลื่อน Slider
+        function onSliderChange() {
+            const wGen = document.getElementById('weightGeneral').value;
+            const wDay = document.getElementById('weightDay').value;
+            const wYear = document.getElementById('weightYear').value;
+
+            document.getElementById('weightGeneralText').textContent = `${wGen}%`;
+            document.getElementById('weightDayText').textContent = `${wDay}%`;
+            document.getElementById('weightYearText').textContent = `${wYear}%`;
+            calculatePrediction(false);
+        }
+
+        // คืนค่า Slider เป็น 50 / 30 / 20
+        function resetSliders() {
+            document.getElementById('weightGeneral').value = 50;
+            document.getElementById('weightDay').value = 30;
+            document.getElementById('weightYear').value = 20;
+            onSliderChange();
+            notify('คืนค่าน้ำหนักมาตรฐาน 50% / 30% / 20% แล้ว');
+        }
+
+        // เพิ่มงวดใหม่จากแถบด้านซ้าย
+        function addSingleRecord() {
+            const dStr = document.getElementById('quickDateInput').value.trim();
+            const nStr = document.getElementById('quickNumberInput').value.trim();
+
+            const validDate = parseDDMMYYYY(dStr);
+            if (!validDate) {
+                notify('รูปแบบวันที่ไม่ถูกต้อง กรุณากรอกเป็น dd-mm-yyyy เช่น 08-12-2026', true);
+                return;
+            }
+            if (!/^\d{4}$/.test(nStr)) {
+                notify('กรุณากรอกเลขรางวัล 4 ตัวให้ครบถ้วน (0000-9999)', true);
+                return;
+            }
+
+            const formatted = formatDDMMYYYY(validDate);
+            const existingIdx = appState.records.findIndex(r => r.date === formatted);
+            if (existingIdx !== -1) {
+                appState.records[existingIdx].number = nStr;
+            } else {
+                appState.records.unshift({ date: formatted, number: nStr });
+            }
+
+            document.getElementById('quickNumberInput').value = '';
+            persistRecords();
+            refreshGlobalUI();
+            calculatePrediction(false);
+            notify(`บันทึกผลรางวัลงวด ${formatted} (${nStr}) เรียบร้อยแล้ว`);
+        }
+
+        // ลบข้อมูลรายแถวในตาราง
+        function deleteRecordByDate(dateStr) {
+            if (appState.records.length <= 1) {
+                notify('ต้องมีข้อมูลอย่างน้อย 1 งวดในระบบ', true);
+                return;
+            }
+            appState.records = appState.records.filter(r => r.date !== dateStr);
+            persistRecords();
+            refreshGlobalUI();
+            calculatePrediction(false);
+            notify(`ลบข้อมูลงวดวันที่ ${dateStr} แล้ว`);
+        }
+
+        // บันทึกข้อมูลจากการแก้ไขแบบ Bulk
+        function applyBulkTextChanges() {
+            const raw = document.getElementById('bulkHistoryTextarea').value;
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const parsedList = [];
+
+            for (const line of lines) {
+                const parts = line.split(/[,\s\t]+/);
+                if (parts.length >= 2) {
+                    const dObj = parseDDMMYYYY(parts[0]);
+                    const num = parts[1].trim();
+                    if (dObj && /^\d{4}$/.test(num)) {
+                        parsedList.push({ date: formatDDMMYYYY(dObj), number: num });
+                    }
+                }
+            }
+
+            if (parsedList.length === 0) {
+                notify('ไม่พบข้อมูลที่ถูกต้อง กรุณาใช้รูปแบบ dd-mm-yyyy,XXXX', true);
+                return;
+            }
+
+            appState.records = parsedList;
+            persistRecords();
+            refreshGlobalUI();
+            calculatePrediction(false);
+            notify(`อัปเดตฐานข้อมูลสำเร็จทั้งหมด ${parsedList.length} งวด`);
+        }
+
+        // คืนค่าข้อมูลตั้งต้นทั้งหมด
+        function resetAllToDefault() {
+            localStorage.removeItem(STORAGE_KEY_RECORDS);
+            localStorage.removeItem(STORAGE_KEY_LASTYEAR);
+            appState.records = DEFAULT_RECORDS.map(item => ({ ...item }));
+            document.getElementById('targetDateInput').value = '08-12-2026';
+            document.getElementById('hiddenCalendarPicker').value = '2026-12-08';
+            document.getElementById('quickDateInput').value = '08-12-2026';
+            document.getElementById('inlineAddDateInput').value = '08-12-2026';
+            document.getElementById('weightGeneral').value = 50;
+            document.getElementById('weightDay').value = 30;
+            document.getElementById('weightYear').value = 20;
+            document.getElementById('weightGeneralText').textContent = '50%';
+            document.getElementById('weightDayText').textContent = '30%';
+            document.getElementById('weightYearText').textContent = '20%';
+
+            refreshGlobalUI();
+            syncTargetDateState(new Date(2026, 11, 8), '08-12-2026', true);
+            notify('คืนค่าข้อมูลตั้งต้นถึงงวด 07-12-2026 (5683) เรียบร้อยแล้ว');
+        }
+
+        // สุ่มเลือกตัวเลขตามน้ำหนักคะแนน (Weighted Random Sampling)
+        function pickWeightedDigit(scores, excludeSet = new Set(), randomize = false) {
+            const entries = scores.map((score, digit) => ({
+                digit,
+                weight: excludeSet.has(digit) ? 0 : Math.max(0.05, score)
+            }));
+
+            if (!randomize) {
+                entries.sort((a, b) => b.weight - a.weight);
+                return entries[0].digit;
+            }
+
+            // เพิ่มความหลากหลายแบบถ่วงน้ำหนัก (Exponentiation เพื่อเน้นตัวเด่นแต่ยังสุ่มได้)
+            const powered = entries.map(e => ({
+                digit: e.digit,
+                weight: e.weight === 0 ? 0 : Math.pow(e.weight, 1.35)
+            }));
+            const totalWeight = powered.reduce((sum, item) => sum + item.weight, 0);
+            if (totalWeight <= 0) return 0;
+
+            let r = Math.random() * totalWeight;
+            for (const item of powered) {
+                r -= item.weight;
+                if (r <= 0) return item.digit;
+            }
+            return powered[0].digit;
+        }
+
+        // อัลกอริทึมหลัก: คำนวณความน่าจะเป็น 3 มิติ (สถิติรวม + กำลังวัน + วันนี้เมื่อปีที่แล้ว)
+        function calculatePrediction(isAlternativeRandom = false) {
+            const targetDateStr = document.getElementById('targetDateInput').value.trim() || '08-12-2026';
+            const targetDayIdx = parseInt(document.getElementById('targetDaySelect').value, 10);
+            const dayName = THAI_DAYS[targetDayIdx];
+
+            const wGen = (parseFloat(document.getElementById('weightGeneral').value) || 0) / 100;
+            const wDay = (parseFloat(document.getElementById('weightDay').value) || 0) / 100;
+            const wYear = (parseFloat(document.getElementById('weightYear').value) || 0) / 100;
+
+            // เตรียมตารางนับความถี่ 4 หลัก x 10 ตัวเลข (0-9)
+            const freqGeneral = Array.from({ length: 4 }, () => Array(10).fill(0));
+            const freqDay = Array.from({ length: 4 }, () => Array(10).fill(0));
+            const freqYear = Array.from({ length: 4 }, () => Array(10).fill(0));
+
+            let countGeneral = 0;
+            let countDay = 0;
+
+            appState.records.forEach((rec, idx) => {
+                if (!/^\d{4}$/.test(rec.number)) return;
+                // ให้โบนัสความสดใหม่เล็กน้อยสำหรับ 10 งวดล่าสุด
+                const recencyFactor = idx < 10 ? 1.25 : 1.0;
+                countGeneral += recencyFactor;
+
+                const dObj = parseDDMMYYYY(rec.date);
+                const isSameDayOfWeek = dObj && dObj.getDay() === targetDayIdx;
+                if (isSameDayOfWeek) countDay += 1;
+
+                for (let pos = 0; pos < 4; pos++) {
+                    const digit = parseInt(rec.number[pos], 10);
+                    freqGeneral[pos][digit] += recencyFactor;
+                    if (isSameDayOfWeek) {
+                        freqDay[pos][digit] += 1;
+                    }
+                }
+            });
+
+            // ดึงเลขจากช่องวันนี้เมื่อปีที่แล้ว
+            const lastYearRaw = document.getElementById('lastYearMatchInput').value || '';
+            const yearNumbers = lastYearRaw.match(/\b\d{4}\b/g) || [];
+            yearNumbers.forEach(numStr => {
+                for (let pos = 0; pos < 4; pos++) {
+                    const digit = parseInt(numStr[pos], 10);
+                    freqYear[pos][digit] += 1;
+                }
+            });
+
+            // รวมคะแนนแบบ Weighted Probability
+            const combinedScores = Array.from({ length: 4 }, () => Array(10).fill(0));
+            for (let pos = 0; pos < 4; pos++) {
+                for (let d = 0; d < 10; d++) {
+                    const pGen = countGeneral > 0 ? (freqGeneral[pos][d] / countGeneral) : 0.1;
+                    const pDay = countDay > 0 ? (freqDay[pos][d] / countDay) : pGen;
+                    const pYear = yearNumbers.length > 0 ? (freqYear[pos][d] / yearNumbers.length) : pGen;
+
+                    // ฐานคะแนนขั้นต่ำ 0.05 เพื่อให้ทุกเลขยังมีโอกาสออกตามหลักความน่าจะเป็น
+                    combinedScores[pos][d] = 0.05 + (pGen * wGen) + (pDay * wDay) + (pYear * wYear);
+                }
+            }
+
+            appState.lastCalculatedScores = combinedScores;
+
+            // สร้างชุดเลข 4 ตัว (1 ชุด)
+            const d0 = pickWeightedDigit(combinedScores[0], new Set(), isAlternativeRandom);
+            const d1 = pickWeightedDigit(combinedScores[1], new Set(), isAlternativeRandom);
+            const d2 = pickWeightedDigit(combinedScores[2], new Set(), isAlternativeRandom);
+            const d3 = pickWeightedDigit(combinedScores[3], new Set(), isAlternativeRandom);
+            const fourDigit = `${d0}${d1}${d2}${d3}`;
+
+            // สร้างชุดเลข 3 ตัว (2 ชุด)
+            const threeSet1 = `${d1}${d2}${d3}`;
+            const alt1 = pickWeightedDigit(combinedScores[1], new Set([d1]), true);
+            const alt2 = pickWeightedDigit(combinedScores[2], new Set(), true);
+            const alt3 = pickWeightedDigit(combinedScores[3], new Set([d3]), true);
+            let threeSet2 = `${alt1}${alt2}${alt3}`;
+            if (threeSet2 === threeSet1) {
+                threeSet2 = `${d0}${d1}${d2}`;
+            }
+
+            // สร้างชุดเลข 2 ตัว (4 ชุด ไม่ซ้ำกัน)
+            const twoSetList = [];
+            const pushUniqueTwo = (pair) => {
+                if (/^\d{2}$/.test(pair) && !twoSetList.includes(pair)) {
+                    twoSetList.push(pair);
+                }
+            };
+
+            pushUniqueTwo(`${d2}${d3}`); // 2 ตัวบนจากชุด 4 ตัว
+            pushUniqueTwo(`${d0}${d1}`); // 2 ตัวล่างจากชุด 4 ตัว
+            pushUniqueTwo(`${alt2}${alt3}`); // 2 ตัวจากชุดรอง
+
+            let guard = 0;
+            while (twoSetList.length < 4 && guard < 30) {
+                const tA = pickWeightedDigit(combinedScores[2], new Set(), true);
+                const tB = pickWeightedDigit(combinedScores[3], new Set(), true);
+                pushUniqueTwo(`${tA}${tB}`);
+                guard++;
+            }
+
+            // คำนวณดัชนีความสอดคล้องทางสถิติ (82% - 94%)
+            const topRatioSum = combinedScores.reduce((acc, arr, idx) => {
+                const chosen = parseInt(fourDigit[idx], 10);
+                const maxVal = Math.max(...arr);
+                return acc + (maxVal > 0 ? arr[chosen] / maxVal : 0.85);
+            }, 0);
+            const confidence = Math.min(95, Math.max(81, Math.round(76 + (topRatioSum / 4) * 18)));
+
+            appState.prediction = {
+                targetDate: targetDateStr,
+                dayName,
+                fourDigit,
+                threeDigits: [threeSet1, threeSet2],
+                twoDigits: twoSetList.slice(0, 4),
+                confidence
+            };
+
+            renderPredictionResults();
+            renderFrequencyChart();
+        }
+
+        // แสดงผลตัวเลขบน Hero Card
+        function renderPredictionResults() {
+            const p = appState.prediction;
+            document.getElementById('heroResultDateBadge').textContent = `งวดวันที่ ${p.targetDate} (${p.dayName})`;
+            document.getElementById('confidenceScoreBadge').textContent = `ดัชนีความสอดคล้องทางสถิติ: ${p.confidence}%`;
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`ball4_${i}`).textContent = p.fourDigit[i];
+            }
+
+            document.getElementById('pred3_0').textContent = p.threeDigits[0];
+            document.getElementById('pred3_1').textContent = p.threeDigits[1];
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`pred2_${i}`).textContent = p.twoDigits[i] || '00';
+            }
+        }
+
+        // เลือกตำแหน่งหลักสำหรับกราฟแท่ง 0-9
+        function selectChartPosition(pos) {
+            appState.selectedChartPos = pos;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`posBtn_${i}`);
+                if (!btn) continue;
+                btn.className = i === pos
+                    ? 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-navy-950 transition cursor-pointer'
+                    : 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+            }
+            renderFrequencyChart();
+        }
+
+        // วาดกราฟแท่งแสดงคะแนนความน่าจะเป็น 0-9 รายหลัก
+        function renderFrequencyChart() {
+            const container = document.getElementById('frequencyBarContainer');
+            if (!container) return;
+
+            const scores = appState.lastCalculatedScores[appState.selectedChartPos] || Array(10).fill(0.1);
+            const total = scores.reduce((a, b) => a + b, 0) || 1;
+            const items = scores.map((score, digit) => ({
+                digit,
+                pct: (score / total) * 100
+            })).sort((a, b) => b.pct - a.pct);
+
+            const maxPct = Math.max(...items.map(i => i.pct), 1);
+
+            container.innerHTML = items.map((item, rank) => {
+                const widthPct = Math.max(6, (item.pct / maxPct) * 100);
+                const isTop3 = rank < 3;
+                const barClass = rank === 0
+                    ? 'bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300'
+                    : isTop3
+                        ? 'bg-gradient-to-r from-neon-magenta to-neon-cyan'
+                        : 'bg-slate-600/80';
+
+                return `
+                    <div class="flex items-center gap-3 text-xs">
+                        <div class="w-7 h-7 rounded-lg flex items-center justify-center font-display font-bold shrink-0 ${rank === 0 ? 'bg-gold-500 text-navy-950' : isTop3 ? 'bg-navy-800 text-neon-cyan border border-neon-cyan/50' : 'bg-navy-900 text-slate-400 border border-slate-700'}">
+                            ${item.digit}
+                        </div>
+                        <div class="flex-1 bg-navy-900 rounded-full h-3.5 overflow-hidden border border-slate-800 p-0.5">
+                            <div class="h-full rounded-full ${barClass} transition-all duration-500" style="width: ${widthPct.toFixed(1)}%"></div>
+                        </div>
+                        <div class="w-14 text-right font-mono font-semibold ${rank === 0 ? 'text-gold-300' : isTop3 ? 'text-cyan-300' : 'text-slate-400'}">
+                            ${item.pct.toFixed(1)}%
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // สลับแท็บวิเคราะห์ด้านล่าง
+        function switchAnalyticsTab(tabName) {
+            const tabs = ['chart', 'table', 'bulk'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tabBtn_${t}`);
+                const panel = document.getElementById(`tabPanel_${t}`);
+                if (!btn || !panel) return;
+
+                if (t === tabName) {
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer bg-gold-500/20 text-gold-300 border border-gold-400/60';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer bg-navy-900/80 text-slate-300 border border-slate-700 hover:border-slate-500';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        // วาดตารางประวัติทั้งหมดในแท็บ 2
+        function renderHistoryTable() {
+            const tbody = document.getElementById('historyTableBody');
+            if (!tbody) return;
+
+            const query = (document.getElementById('tableSearchInput')?.value || '').trim().toLowerCase();
+            const dayFilter = document.getElementById('tableDayFilter')?.value || 'ALL';
+
+            const filtered = appState.records.filter(rec => {
+                const dObj = parseDDMMYYYY(rec.date);
+                const dayIdx = dObj ? String(dObj.getDay()) : '';
+                if (dayFilter !== 'ALL' && dayIdx !== dayFilter) return false;
+                if (query && !rec.date.includes(query) && !rec.number.includes(query)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(rec => {
+                const dObj = parseDDMMYYYY(rec.date);
+                const dayName = dObj ? THAI_DAYS[dObj.getDay()] : '-';
+                return `
+                    <tr class="hover:bg-navy-800/60 transition">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-white">${rec.date}</td>
+                        <td class="py-2.5 px-3 text-slate-300">${dayName}</td>
+                        <td class="py-2.5 px-3 text-center font-display font-bold text-gold-300 tracking-wider">${rec.number}</td>
+                        <td class="py-2.5 px-3 text-center font-mono text-fuchsia-300">${rec.number.slice(1)}</td>
+                        <td class="py-2.5 px-3 text-center font-mono text-cyan-300">${rec.number.slice(2)}</td>
+                        <td class="py-2.5 px-3 text-right">
+                            <button type="button" onclick="deleteRecordByDate('${rec.date}')" class="text-slate-400 hover:text-rose-400 p-1 transition cursor-pointer" title="ลบงวดนี้">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // คัดลอกชุดตัวเลขผลทำนายลง Clipboard
+        function copyPredictionText() {
+            const p = appState.prediction;
+            const shareText = [
+                `✨ VATA ASEAN วาทะอาเซียน ✨`,
+                `วิเคราะห์แนวทางหวยลาวพัฒนา`,
+                `📅 งวดวันที่: ${p.targetDate} (${p.dayName})`,
+                `👑 เลข 4 ตัวตรง: ${p.fourDigit}`,
+                `💎 เลข 3 ตัว (2 ชุด): ${p.threeDigits.join(' - ')}`,
+                `⚡ เลข 2 ตัว (4 ชุด): ${p.twoDigits.join(' - ')}`,
+                `📊 ดัชนีความสอดคล้องทางสถิติ: ${p.confidence}%`
+            ].join('\n');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = shareText;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                notify('คัดลอกชุดตัวเลขแนวทาง VATA ASEAN เรียบร้อยแล้ว');
+            } catch (e) {
+                notify('ไม่สามารถคัดลอกข้อความได้', true);
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // บันทึกรูปภาพผลทำนายเป็นไฟล์ PNG
+        function exportPredictionPNG() {
+            const p = appState.prediction;
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 540;
+            const ctx = canvas.getContext('2d');
+
+            // พื้นหลัง Midnight Navy
+            const grad = ctx.createRadialGradient(450, 80, 40, 450, 270, 560);
+            grad.addColorStop(0, '#133161');
+            grad.addColorStop(0.55, '#071326');
+            grad.addColorStop(1, '#040914');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // กรอบทอง
+            ctx.strokeStyle = '#D4AF37';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+            // หัวเรื่องแบรนด์
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = 'bold 34px Orbitron, sans-serif';
+            ctx.fillText('VATA ASEAN วาทะอาเซียน', 450, 78);
+
+            ctx.fillStyle = '#06B6D4';
+            ctx.font = 'bold 20px Prompt, sans-serif';
+            ctx.fillText(`แนวทางสถิติหวยลาวพัฒนา งวดวันที่ ${p.targetDate} (${p.dayName})`, 450, 118);
+
+            // เลข 4 ตัวตรง
+            ctx.fillStyle = '#F3D06B';
+            ctx.font = 'bold 22px Prompt, sans-serif';
+            ctx.fillText('เลข 4 ตัวตรง (ชุดเน้นพิเศษ)', 450, 175);
+
+            ctx.fillStyle = '#FFF3B8';
+            ctx.font = 'bold 76px Orbitron, monospace';
+            ctx.fillText(p.fourDigit.split('').join('  '), 450, 255);
+
+            // เลข 3 ตัว
+            ctx.fillStyle = '#F0ABFC';
+            ctx.font = 'bold 20px Prompt, sans-serif';
+            ctx.fillText(`เลข 3 ตัว (2 ชุด):   ${p.threeDigits.join('   |   ')}`, 450, 335);
+
+            // เลข 2 ตัว
+            ctx.fillStyle = '#67E8F9';
+            ctx.font = 'bold 22px Prompt, sans-serif';
+            ctx.fillText(`เลข 2 ตัว (4 ชุด):   ${p.twoDigits.join('   •   ')}`, 450, 395);
+
+            // ท้ายการ์ด
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '15px Prompt, sans-serif';
+            ctx.fillText(`ประมวลผลโดย VATA ASEAN 3D Statistical Engine • ความสอดคล้องทางสถิติ ${p.confidence}%`, 450, 478);
+
+            const link = document.createElement('a');
+            link.download = `VATA_ASEAN_${p.targetDate}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            notify(`บันทึกรูปภาพ VATA_ASEAN_${p.targetDate}.png เรียบร้อยแล้ว`);
+        }
+
+        // สร้างละอองดาวพื้นหลัง
+        function initSparkles() {
+            const layer = document.getElementById('sparkleLayer');
+            if (!layer) return;
+            const colors = ['#F3D06B', '#06B6D4', '#D946EF', '#E2E8F0'];
+            for (let i = 0; i < 36; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'sparkle';
+                const size = (Math.random() * 2.5 + 1.2).toFixed(1);
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${Math.random() * 100}%`;
+                dot.style.top = `${Math.random() * 100}%`;
+                dot.style.color = colors[i % colors.length];
+                dot.style.backgroundColor = colors[i % colors.length];
+                dot.style.animationDuration = `${(Math.random() * 4 + 2.5).toFixed(1)}s`;
+                dot.style.animationDelay = `${(Math.random() * 3).toFixed(1)}s`;
+                layer.appendChild(dot);
+            }
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            initSparkles();
+            loadInitialRecords();
+
+            const targetInput = document.getElementById('targetDateInput');
+            const hiddenPicker = document.getElementById('hiddenCalendarPicker');
+            const quickDateInput = document.getElementById('quickDateInput');
+            const inlineAddDateInput = document.getElementById('inlineAddDateInput');
+
+            bindDateMask(targetInput, (dateObj, fmt) => {
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+                hiddenPicker.value = `${yyyy}-${mm}-${dd}`;
+                syncTargetDateState(dateObj, fmt, true);
+            });
+
+            bindDateMask(quickDateInput, null);
+            bindDateMask(inlineAddDateInput, null);
+
+            hiddenPicker.addEventListener('change', () => {
+                if (!hiddenPicker.value) return;
+                const [y, m, d] = hiddenPicker.value.split('-').map(Number);
+                const parsed = new Date(y, m - 1, d);
+                const fmt = formatDDMMYYYY(parsed);
+                targetInput.value = fmt;
+                syncTargetDateState(parsed, fmt, true);
+            });
+
+            document.getElementById('targetDaySelect').addEventListener('change', () => {
+                const dayIdx = parseInt(document.getElementById('targetDaySelect').value, 10);
+                const dayName = THAI_DAYS[dayIdx];
+                document.getElementById('sliderDayNameLabel').textContent = dayName;
+                document.getElementById('statusTargetSummary').textContent = `${targetInput.value} (${dayName})`;
+                renderLatest14Table();
+                calculatePrediction(false);
+            });
+
+            document.getElementById('lastYearMatchInput').addEventListener('input', () => {
+                updateLastYearBadgeCount();
+                persistRecords();
+                calculatePrediction(false);
+            });
+
+            refreshGlobalUI();
+            const initDate = parseDDMMYYYY(targetInput.value) || new Date(2026, 11, 8);
+            syncTargetDateState(initDate, formatDDMMYYYY(initDate), true);
+        });
+    </script>
+</body>
+</html>
